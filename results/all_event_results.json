@@ -1,0 +1,701 @@
+{
+  "training_seed": 4210,
+  "fresh_test_seed": 4216,
+  "fresh_test_event_graphs": 300,
+  "fresh_test_no_event_graphs": 300,
+  "tolerance": 3,
+  "epochs": 12,
+  "device": "cpu",
+  "long_range_validation_loss": [
+    0.7859212387215535,
+    0.5474579872640652,
+    0.45009990214647055,
+    0.4087933121101671,
+    0.38300770831751846,
+    0.35807686293631297,
+    0.363417881289729,
+    0.3598796889272113,
+    0.3758377779629025,
+    0.35490060008356983,
+    0.3469558209966437,
+    0.3822274818759015
+  ],
+  "long_range_best_epoch": 11,
+  "selected_by_validation": "hybrid_long_range",
+  "names": {
+    "gru": "No-event GRU",
+    "hybrid": "Rules + no-event GRU",
+    "long_range": "Long-range GRU",
+    "hybrid_long_range": "Rules + long-range GRU"
+  },
+  "models": {
+    "gru": {
+      "validation": {
+        "precision": 0.6141732283464567,
+        "recall": 0.52,
+        "f1": 0.5631768953068592,
+        "localization_error": 0.3333333333333333,
+        "matches": 78,
+        "true_events": 150,
+        "predicted_events": 127,
+        "per_class": {
+          "sharp drop": {
+            "precision": 0.8181818181818182,
+            "recall": 0.972972972972973,
+            "f1": 0.8888888888888888,
+            "localization_error": 0.0,
+            "matches": 36,
+            "true_events": 37,
+            "predicted_events": 44
+          },
+          "spike": {
+            "precision": 0.95,
+            "recall": 0.6785714285714286,
+            "f1": 0.7916666666666666,
+            "localization_error": 0.0,
+            "matches": 19,
+            "true_events": 28,
+            "predicted_events": 20
+          },
+          "slope change": {
+            "precision": 0.25,
+            "recall": 0.07894736842105263,
+            "f1": 0.12,
+            "localization_error": 1.3333333333333333,
+            "matches": 3,
+            "true_events": 38,
+            "predicted_events": 12
+          },
+          "flatline": {
+            "precision": 0.39215686274509803,
+            "recall": 0.425531914893617,
+            "f1": 0.40816326530612246,
+            "localization_error": 1.1,
+            "matches": 20,
+            "true_events": 47,
+            "predicted_events": 51
+          }
+        },
+        "graphs": 300,
+        "false_alerts": 49,
+        "false_alerts_per_graph": 0.16333333333333333,
+        "graphs_with_alert": 118,
+        "f0_5": 0.5927051671732523,
+        "macro_f1": 0.5521797052154195
+      },
+      "thresholds": {
+        "sharp drop": 0.5475733768939913,
+        "spike": 0.9286849405765413,
+        "slope change": 0.7448843998909015,
+        "flatline": 0.7455275043845179
+      },
+      "test": {
+        "precision": 0.6590038314176245,
+        "recall": 0.5733333333333334,
+        "f1": 0.6131907308377896,
+        "localization_error": 0.26744186046511625,
+        "matches": 172,
+        "true_events": 300,
+        "predicted_events": 261,
+        "per_class": {
+          "sharp drop": {
+            "precision": 0.8165137614678899,
+            "recall": 0.967391304347826,
+            "f1": 0.8855721393034826,
+            "localization_error": 0.011235955056179775,
+            "matches": 89,
+            "true_events": 92,
+            "predicted_events": 109
+          },
+          "spike": {
+            "precision": 0.9433962264150944,
+            "recall": 0.704225352112676,
+            "f1": 0.8064516129032258,
+            "localization_error": 0.04,
+            "matches": 50,
+            "true_events": 71,
+            "predicted_events": 53
+          },
+          "slope change": {
+            "precision": 0.23809523809523808,
+            "recall": 0.08064516129032258,
+            "f1": 0.12048192771084337,
+            "localization_error": 1.2,
+            "matches": 5,
+            "true_events": 62,
+            "predicted_events": 21
+          },
+          "flatline": {
+            "precision": 0.358974358974359,
+            "recall": 0.37333333333333335,
+            "f1": 0.3660130718954248,
+            "localization_error": 1.3214285714285714,
+            "matches": 28,
+            "true_events": 75,
+            "predicted_events": 78
+          }
+        },
+        "graphs": 600,
+        "false_alerts": 89,
+        "false_alerts_per_graph": 0.14833333333333334,
+        "graphs_with_alert": 235,
+        "f0_5": 0.6398809523809523,
+        "macro_f1": 0.5446296879532441
+      },
+      "no_event_test": {
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "localization_error": null,
+        "matches": 0,
+        "true_events": 0,
+        "predicted_events": 21,
+        "per_class": {
+          "sharp drop": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0,
+            "localization_error": null,
+            "matches": 0,
+            "true_events": 0,
+            "predicted_events": 2
+          },
+          "spike": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0,
+            "localization_error": null,
+            "matches": 0,
+            "true_events": 0,
+            "predicted_events": 1
+          },
+          "slope change": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0,
+            "localization_error": null,
+            "matches": 0,
+            "true_events": 0,
+            "predicted_events": 11
+          },
+          "flatline": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0,
+            "localization_error": null,
+            "matches": 0,
+            "true_events": 0,
+            "predicted_events": 7
+          }
+        },
+        "graphs": 300,
+        "false_alerts": 21,
+        "false_alerts_per_graph": 0.07,
+        "graphs_with_alert": 21,
+        "f0_5": 0.0,
+        "macro_f1": 0.0
+      }
+    },
+    "hybrid": {
+      "validation": {
+        "precision": 0.6666666666666666,
+        "recall": 0.5866666666666667,
+        "f1": 0.624113475177305,
+        "localization_error": 0.29545454545454547,
+        "matches": 88,
+        "true_events": 150,
+        "predicted_events": 132,
+        "per_class": {
+          "sharp drop": {
+            "precision": 0.925,
+            "recall": 1.0,
+            "f1": 0.961038961038961,
+            "localization_error": 0.0,
+            "matches": 37,
+            "true_events": 37,
+            "predicted_events": 40
+          },
+          "spike": {
+            "precision": 0.9655172413793104,
+            "recall": 1.0,
+            "f1": 0.9824561403508771,
+            "localization_error": 0.0,
+            "matches": 28,
+            "true_events": 28,
+            "predicted_events": 29
+          },
+          "slope change": {
+            "precision": 0.25,
+            "recall": 0.07894736842105263,
+            "f1": 0.12,
+            "localization_error": 1.3333333333333333,
+            "matches": 3,
+            "true_events": 38,
+            "predicted_events": 12
+          },
+          "flatline": {
+            "precision": 0.39215686274509803,
+            "recall": 0.425531914893617,
+            "f1": 0.40816326530612246,
+            "localization_error": 1.1,
+            "matches": 20,
+            "true_events": 47,
+            "predicted_events": 51
+          }
+        },
+        "graphs": 300,
+        "false_alerts": 44,
+        "false_alerts_per_graph": 0.14666666666666667,
+        "graphs_with_alert": 120,
+        "f0_5": 0.6489675516224189,
+        "macro_f1": 0.6179145916739902
+      },
+      "thresholds": {
+        "sharp drop": 2.960329021323119,
+        "spike": 3.807842106651619,
+        "slope change": 0.7448843998909015,
+        "flatline": 0.7455275043845179
+      },
+      "test": {
+        "precision": 0.7340823970037453,
+        "recall": 0.6533333333333333,
+        "f1": 0.691358024691358,
+        "localization_error": 0.2193877551020408,
+        "matches": 196,
+        "true_events": 300,
+        "predicted_events": 267,
+        "per_class": {
+          "sharp drop": {
+            "precision": 0.9387755102040817,
+            "recall": 1.0,
+            "f1": 0.968421052631579,
+            "localization_error": 0.0,
+            "matches": 92,
+            "true_events": 92,
+            "predicted_events": 98
+          },
+          "spike": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "localization_error": 0.0,
+            "matches": 71,
+            "true_events": 71,
+            "predicted_events": 71
+          },
+          "slope change": {
+            "precision": 0.23809523809523808,
+            "recall": 0.08064516129032258,
+            "f1": 0.12048192771084337,
+            "localization_error": 1.2,
+            "matches": 5,
+            "true_events": 62,
+            "predicted_events": 21
+          },
+          "flatline": {
+            "precision": 0.36363636363636365,
+            "recall": 0.37333333333333335,
+            "f1": 0.3684210526315789,
+            "localization_error": 1.3214285714285714,
+            "matches": 28,
+            "true_events": 75,
+            "predicted_events": 77
+          }
+        },
+        "graphs": 600,
+        "false_alerts": 71,
+        "false_alerts_per_graph": 0.11833333333333333,
+        "graphs_with_alert": 242,
+        "f0_5": 0.716374269005848,
+        "macro_f1": 0.6143310082435003
+      },
+      "no_event_test": {
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "localization_error": null,
+        "matches": 0,
+        "true_events": 0,
+        "predicted_events": 23,
+        "per_class": {
+          "sharp drop": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0,
+            "localization_error": null,
+            "matches": 0,
+            "true_events": 0,
+            "predicted_events": 5
+          },
+          "spike": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0,
+            "localization_error": null,
+            "matches": 0,
+            "true_events": 0,
+            "predicted_events": 0
+          },
+          "slope change": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0,
+            "localization_error": null,
+            "matches": 0,
+            "true_events": 0,
+            "predicted_events": 11
+          },
+          "flatline": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0,
+            "localization_error": null,
+            "matches": 0,
+            "true_events": 0,
+            "predicted_events": 7
+          }
+        },
+        "graphs": 300,
+        "false_alerts": 23,
+        "false_alerts_per_graph": 0.07666666666666666,
+        "graphs_with_alert": 22,
+        "f0_5": 0.0,
+        "macro_f1": 0.0
+      }
+    },
+    "long_range": {
+      "validation": {
+        "precision": 0.6118421052631579,
+        "recall": 0.62,
+        "f1": 0.6158940397350994,
+        "localization_error": 0.5698924731182796,
+        "matches": 93,
+        "true_events": 150,
+        "predicted_events": 152,
+        "per_class": {
+          "sharp drop": {
+            "precision": 0.9714285714285714,
+            "recall": 0.918918918918919,
+            "f1": 0.9444444444444444,
+            "localization_error": 0.029411764705882353,
+            "matches": 34,
+            "true_events": 37,
+            "predicted_events": 35
+          },
+          "spike": {
+            "precision": 1.0,
+            "recall": 0.7857142857142857,
+            "f1": 0.88,
+            "localization_error": 0.0,
+            "matches": 22,
+            "true_events": 28,
+            "predicted_events": 22
+          },
+          "slope change": {
+            "precision": 0.2826086956521739,
+            "recall": 0.34210526315789475,
+            "f1": 0.30952380952380953,
+            "localization_error": 1.6923076923076923,
+            "matches": 13,
+            "true_events": 38,
+            "predicted_events": 46
+          },
+          "flatline": {
+            "precision": 0.4897959183673469,
+            "recall": 0.5106382978723404,
+            "f1": 0.5,
+            "localization_error": 1.25,
+            "matches": 24,
+            "true_events": 47,
+            "predicted_events": 49
+          }
+        },
+        "graphs": 300,
+        "false_alerts": 59,
+        "false_alerts_per_graph": 0.19666666666666666,
+        "graphs_with_alert": 135,
+        "f0_5": 0.6134564643799473,
+        "macro_f1": 0.6584920634920635
+      },
+      "thresholds": {
+        "sharp drop": 0.8560327613353667,
+        "spike": 0.9850886350870128,
+        "slope change": 0.7650768393278121,
+        "flatline": 0.80374150753021
+      },
+      "test": {
+        "precision": 0.6923076923076923,
+        "recall": 0.69,
+        "f1": 0.6911519198664441,
+        "localization_error": 0.4444444444444444,
+        "matches": 207,
+        "true_events": 300,
+        "predicted_events": 299,
+        "per_class": {
+          "sharp drop": {
+            "precision": 1.0,
+            "recall": 0.9347826086956522,
+            "f1": 0.9662921348314607,
+            "localization_error": 0.0,
+            "matches": 86,
+            "true_events": 92,
+            "predicted_events": 86
+          },
+          "spike": {
+            "precision": 1.0,
+            "recall": 0.7746478873239436,
+            "f1": 0.873015873015873,
+            "localization_error": 0.0,
+            "matches": 55,
+            "true_events": 71,
+            "predicted_events": 55
+          },
+          "slope change": {
+            "precision": 0.3698630136986301,
+            "recall": 0.43548387096774194,
+            "f1": 0.4,
+            "localization_error": 1.4444444444444444,
+            "matches": 27,
+            "true_events": 62,
+            "predicted_events": 73
+          },
+          "flatline": {
+            "precision": 0.4588235294117647,
+            "recall": 0.52,
+            "f1": 0.4875,
+            "localization_error": 1.358974358974359,
+            "matches": 39,
+            "true_events": 75,
+            "predicted_events": 85
+          }
+        },
+        "graphs": 600,
+        "false_alerts": 92,
+        "false_alerts_per_graph": 0.15333333333333332,
+        "graphs_with_alert": 264,
+        "f0_5": 0.6918449197860963,
+        "macro_f1": 0.6817020019618334
+      },
+      "no_event_test": {
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "localization_error": null,
+        "matches": 0,
+        "true_events": 0,
+        "predicted_events": 24,
+        "per_class": {
+          "sharp drop": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0,
+            "localization_error": null,
+            "matches": 0,
+            "true_events": 0,
+            "predicted_events": 0
+          },
+          "spike": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0,
+            "localization_error": null,
+            "matches": 0,
+            "true_events": 0,
+            "predicted_events": 0
+          },
+          "slope change": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0,
+            "localization_error": null,
+            "matches": 0,
+            "true_events": 0,
+            "predicted_events": 19
+          },
+          "flatline": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0,
+            "localization_error": null,
+            "matches": 0,
+            "true_events": 0,
+            "predicted_events": 5
+          }
+        },
+        "graphs": 300,
+        "false_alerts": 24,
+        "false_alerts_per_graph": 0.08,
+        "graphs_with_alert": 22,
+        "f0_5": 0.0,
+        "macro_f1": 0.0
+      }
+    },
+    "hybrid_long_range": {
+      "validation": {
+        "precision": 0.6158536585365854,
+        "recall": 0.6733333333333333,
+        "f1": 0.643312101910828,
+        "localization_error": 0.504950495049505,
+        "matches": 101,
+        "true_events": 150,
+        "predicted_events": 164,
+        "per_class": {
+          "sharp drop": {
+            "precision": 0.9024390243902439,
+            "recall": 1.0,
+            "f1": 0.9487179487179487,
+            "localization_error": 0.0,
+            "matches": 37,
+            "true_events": 37,
+            "predicted_events": 41
+          },
+          "spike": {
+            "precision": 0.9655172413793104,
+            "recall": 1.0,
+            "f1": 0.9824561403508771,
+            "localization_error": 0.0,
+            "matches": 28,
+            "true_events": 28,
+            "predicted_events": 29
+          },
+          "slope change": {
+            "precision": 0.2826086956521739,
+            "recall": 0.34210526315789475,
+            "f1": 0.30952380952380953,
+            "localization_error": 1.6923076923076923,
+            "matches": 13,
+            "true_events": 38,
+            "predicted_events": 46
+          },
+          "flatline": {
+            "precision": 0.4791666666666667,
+            "recall": 0.48936170212765956,
+            "f1": 0.4842105263157895,
+            "localization_error": 1.2608695652173914,
+            "matches": 23,
+            "true_events": 47,
+            "predicted_events": 48
+          }
+        },
+        "graphs": 300,
+        "false_alerts": 63,
+        "false_alerts_per_graph": 0.21,
+        "graphs_with_alert": 144,
+        "f0_5": 0.6265508684863523,
+        "macro_f1": 0.6812271062271062
+      },
+      "thresholds": {
+        "sharp drop": 2.960329021323119,
+        "spike": 3.807842106651619,
+        "slope change": 0.7650768393278121,
+        "flatline": 0.80374150753021
+      },
+      "test": {
+        "precision": 0.7003058103975535,
+        "recall": 0.7633333333333333,
+        "f1": 0.7304625199362041,
+        "localization_error": 0.4017467248908297,
+        "matches": 229,
+        "true_events": 300,
+        "predicted_events": 327,
+        "per_class": {
+          "sharp drop": {
+            "precision": 0.9387755102040817,
+            "recall": 1.0,
+            "f1": 0.968421052631579,
+            "localization_error": 0.0,
+            "matches": 92,
+            "true_events": 92,
+            "predicted_events": 98
+          },
+          "spike": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "localization_error": 0.0,
+            "matches": 71,
+            "true_events": 71,
+            "predicted_events": 71
+          },
+          "slope change": {
+            "precision": 0.3698630136986301,
+            "recall": 0.43548387096774194,
+            "f1": 0.4,
+            "localization_error": 1.4444444444444444,
+            "matches": 27,
+            "true_events": 62,
+            "predicted_events": 73
+          },
+          "flatline": {
+            "precision": 0.4588235294117647,
+            "recall": 0.52,
+            "f1": 0.4875,
+            "localization_error": 1.358974358974359,
+            "matches": 39,
+            "true_events": 75,
+            "predicted_events": 85
+          }
+        },
+        "graphs": 600,
+        "false_alerts": 98,
+        "false_alerts_per_graph": 0.16333333333333333,
+        "graphs_with_alert": 291,
+        "f0_5": 0.7120646766169154,
+        "macro_f1": 0.7139802631578946
+      },
+      "no_event_test": {
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "localization_error": null,
+        "matches": 0,
+        "true_events": 0,
+        "predicted_events": 29,
+        "per_class": {
+          "sharp drop": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0,
+            "localization_error": null,
+            "matches": 0,
+            "true_events": 0,
+            "predicted_events": 5
+          },
+          "spike": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0,
+            "localization_error": null,
+            "matches": 0,
+            "true_events": 0,
+            "predicted_events": 0
+          },
+          "slope change": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0,
+            "localization_error": null,
+            "matches": 0,
+            "true_events": 0,
+            "predicted_events": 19
+          },
+          "flatline": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0,
+            "localization_error": null,
+            "matches": 0,
+            "true_events": 0,
+            "predicted_events": 5
+          }
+        },
+        "graphs": 300,
+        "false_alerts": 29,
+        "false_alerts_per_graph": 0.09666666666666666,
+        "graphs_with_alert": 27,
+        "f0_5": 0.0,
+        "macro_f1": 0.0
+      }
+    }
+  }
+}

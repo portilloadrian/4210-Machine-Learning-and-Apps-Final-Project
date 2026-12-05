@@ -1,0 +1,258 @@
+<!doctype html>
+<!-- Run sonification.py from the project folder to generate demo_audio/index.html. -->
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Audio Graph Reader demo</title>
+  <style>
+    :root {
+      color-scheme: light dark;
+      --muted: #465463;
+      --border: #b7c4cc;
+      --grid: #dce4e9;
+      --curve: #1b647a;
+      --event: #a33317;
+      --alert: #603faa;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --muted: #aebecd;
+        --border: #4e5b65;
+        --grid: #36424b;
+        --curve: #70c9dd;
+        --event: #ff9f83;
+        --alert: #c9a8ff;
+      }
+    }
+    * { box-sizing: border-box; }
+    body { font: 1rem/1.45 system-ui, sans-serif; margin: 0; }
+    main { max-width: 58rem; margin: auto; padding: 1.25rem; }
+    h1 { font-size: clamp(1.5rem, 5vw, 2.5rem); margin: 0 0 0.6rem; }
+    #model-name { color: var(--muted); margin: 0 0 0.75rem; }
+    .controls { display: flex; flex-wrap: wrap; gap: 0.6rem 1.25rem; align-items: center; }
+    input, select, button { font: inherit; }
+    button, select { padding: 0.25rem 0.5rem; }
+    label { display: inline-flex; align-items: center; gap: 0.4rem; }
+    label[hidden] { display: none; }
+    audio { display: block; width: min(100%, 32rem); margin: 1rem 0; }
+    figure { margin: 1.25rem 0 0; }
+    canvas { display: block; width: 100%; height: clamp(16rem, 50vw, 26rem); border-bottom: 1px solid var(--border); }
+    figcaption { margin-top: 0.6rem; color: var(--muted); }
+    #event-details { font-variant-numeric: tabular-nums; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Audio Graph Reader</h1>
+    <p id="model-name" hidden></p>
+    <div class="controls">
+      <label for="example">Example <select id="example"></select></label>
+      <label for="use-cue" id="cue-control"><input id="use-cue" type="checkbox"> <span id="cue-label">Play alert cue</span></label>
+      <label for="playback-mode" id="playback-control" hidden>Playback
+        <select id="playback-mode">
+          <option value="plain">Plain graph</option>
+          <option value="reference">Original alerts</option>
+          <option value="cued">Calibrated alerts</option>
+        </select>
+      </label>
+    </div>
+    <audio id="player" controls preload="metadata" aria-label="Graph audio"></audio>
+    <div class="controls">
+      <button id="jump" type="button">Seek to one second before event</button>
+      <span id="event-details"></span>
+    </div>
+    <figure>
+      <canvas id="chart" role="img" aria-label="Plot of the selected graph"></canvas>
+      <figcaption>Dots mark sampled points. The dashed line marks the labeled event, and the solid vertical line follows playback. Higher y values sound higher. <span id="alert-key" hidden>Triangles mark model alerts.</span></figcaption>
+    </figure>
+  </main>
+
+  <script type="application/json" id="demo-data">__DEMO_DATA__</script>
+  <script>
+    const { duration, examples, modelName, reliabilityProfile } = JSON.parse(document.getElementById("demo-data").textContent);
+    const select = document.getElementById("example");
+    const useCue = document.getElementById("use-cue");
+    const playbackMode = document.getElementById("playback-mode");
+    const player = document.getElementById("player");
+    const details = document.getElementById("event-details");
+    const jump = document.getElementById("jump");
+    const chart = document.getElementById("chart");
+    const ctx = chart.getContext("2d");
+    let example = examples[0];
+    let resumePlayback = false;
+    let seekTime = 0;
+    let frame;
+
+    if (modelName) {
+      const name = document.getElementById("model-name");
+      name.textContent = reliabilityProfile ? modelName : `Subtle-event alerts · ${modelName}`;
+      name.hidden = false;
+      document.getElementById("alert-key").hidden = false;
+      document.getElementById("cue-label").textContent = "Play model alerts";
+    }
+    if (reliabilityProfile) {
+      document.getElementById("cue-control").hidden = true;
+      document.getElementById("playback-control").hidden = false;
+      document.getElementById("alert-key").textContent = "Triangles mark alerts in the selected playback mode.";
+    }
+
+    for (const [index, item] of examples.entries()) {
+      select.add(new Option(item.name, index));
+    }
+
+    function selectedAlerts() {
+      if (!reliabilityProfile || playbackMode.value === "cued") return example.alerts;
+      return playbackMode.value === "reference" ? example.referenceAlerts : [];
+    }
+
+    function draw() {
+      const width = chart.clientWidth;
+      const height = chart.clientHeight;
+      if (width < 120 || height < 120) return;
+      const ratio = window.devicePixelRatio || 1;
+      const pixelsWide = Math.round(width * ratio);
+      const pixelsHigh = Math.round(height * ratio);
+      if (chart.width !== pixelsWide || chart.height !== pixelsHigh) {
+        chart.width = pixelsWide;
+        chart.height = pixelsHigh;
+      }
+      ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
+      ctx.clearRect(0, 0, width, height);
+
+      const left = 62, right = width - 18, top = 20, bottom = height - 48;
+      const xMin = example.x[0], xMax = example.x.at(-1);
+      let yMin = Math.min(...example.y), yMax = Math.max(...example.y);
+      const padding = (yMax - yMin) * 0.07 || 0.5;
+      yMin -= padding;
+      yMax += padding;
+      const px = x => left + (x - xMin) / (xMax - xMin) * (right - left);
+      const py = y => bottom - (y - yMin) / (yMax - yMin) * (bottom - top);
+      const styles = getComputedStyle(chart);
+
+      function line(x1, y1, x2, y2, color, width = 1) {
+        ctx.strokeStyle = color;
+        ctx.lineWidth = width;
+        ctx.beginPath();
+        ctx.moveTo(x1, y1);
+        ctx.lineTo(x2, y2);
+        ctx.stroke();
+      }
+
+      ctx.font = "12px system-ui";
+      ctx.fillStyle = styles.color;
+      for (let tick = 0; tick <= 4; tick++) {
+        const x = xMin + tick / 4 * (xMax - xMin);
+        const y = yMin + tick / 4 * (yMax - yMin);
+        line(px(x), top, px(x), bottom, styles.getPropertyValue("--grid"));
+        line(left, py(y), right, py(y), styles.getPropertyValue("--grid"));
+        ctx.textAlign = "center";
+        ctx.fillText(x.toFixed(1), px(x), bottom + 17);
+        ctx.textAlign = "right";
+        ctx.fillText(y.toFixed(1), left - 7, py(y) + 4);
+      }
+      ctx.textAlign = "center";
+      ctx.fillText("Graph x", (right + left) / 2, bottom + 37);
+      ctx.save();
+      ctx.translate(13, (top + bottom) / 2);
+      ctx.rotate(-Math.PI / 2);
+      ctx.fillText("Graph y", 0, 0);
+      ctx.restore();
+
+      ctx.beginPath();
+      example.x.forEach((x, i) => {
+        if (i === 0) ctx.moveTo(px(x), py(example.y[i]));
+        else ctx.lineTo(px(x), py(example.y[i]));
+      });
+      ctx.strokeStyle = ctx.fillStyle = styles.getPropertyValue("--curve");
+      ctx.lineWidth = 1.7;
+      ctx.stroke();
+      example.x.forEach((x, i) => {
+        ctx.beginPath();
+        ctx.arc(px(x), py(example.y[i]), 2, 0, 2 * Math.PI);
+        ctx.fill();
+      });
+
+      const position = Math.min(player.currentTime / duration, 1);
+      const playhead = left + position * (right - left);
+      line(playhead, top, playhead, bottom, styles.color, 1.5);
+      if (example.eventIndex !== null) {
+        const eventX = px(example.x[example.eventIndex]);
+        const eventY = py(example.y[example.eventIndex]);
+        const eventColor = styles.getPropertyValue("--event");
+        ctx.setLineDash([5, 4]);
+        line(eventX, top, eventX, bottom, eventColor, 2);
+        ctx.setLineDash([]);
+        ctx.fillStyle = eventColor;
+        ctx.beginPath();
+        ctx.arc(eventX, eventY, 5, 0, 2 * Math.PI);
+        ctx.fill();
+      }
+      if (modelName) {
+        ctx.fillStyle = styles.getPropertyValue("--alert");
+        for (const alert of selectedAlerts()) {
+          const x = left + alert.time / duration * (right - left);
+          ctx.beginPath();
+          ctx.moveTo(x - 6, top - 12);
+          ctx.lineTo(x + 6, top - 12);
+          ctx.lineTo(x, top);
+          ctx.closePath();
+          ctx.fill();
+        }
+      }
+    }
+
+    function updateSource(time = 0, play = false) {
+      seekTime = time;
+      resumePlayback = play;
+      const variant = reliabilityProfile ? playbackMode.value : (useCue.checked ? "cued" : "plain");
+      player.src = `${example.filename}_${variant}.wav`;
+      const truth = example.cueTime === null ? "No injected event" : `Labeled ${example.eventName} at ${example.cueTime.toFixed(2)} s`;
+      const activeAlerts = selectedAlerts();
+      const alerts = activeAlerts.map(alert => `${alert.name} at ${alert.time.toFixed(2)} s`).join(", ");
+      const showAlerts = modelName && (!reliabilityProfile || variant !== "plain");
+      const alertSummary = showAlerts ? ` · ${alerts || "No model alerts"}` : "";
+      details.textContent = `${example.curve} curve · ${example.x.length} points · ${truth}${alertSummary}`;
+      const coordinates = example.eventIndex === null ? "" :
+        `. Event x ${example.x[example.eventIndex].toFixed(2)}, y ${example.y[example.eventIndex].toFixed(2)}`;
+      chart.setAttribute("aria-label", details.textContent + coordinates);
+      jump.hidden = example.cueTime === null && activeAlerts.length === 0;
+      jump.textContent = example.cueTime === null ? "Seek to one second before alert" : "Seek to one second before event";
+      draw();
+    }
+
+    function animate() {
+      draw();
+      if (!player.paused) frame = requestAnimationFrame(animate);
+    }
+
+    select.addEventListener("change", () => {
+      example = examples[Number(select.value)];
+      updateSource();
+    });
+    useCue.addEventListener("change", () => updateSource(player.currentTime, !player.paused));
+    playbackMode.addEventListener("change", () => updateSource(player.currentTime, !player.paused));
+    player.addEventListener("loadedmetadata", () => {
+      player.currentTime = seekTime;
+      if (resumePlayback) player.play().catch(() => draw());
+      draw();
+    });
+    jump.addEventListener("click", () => {
+      const target = example.cueTime ?? selectedAlerts()[0]?.time;
+      if (target === undefined) return;
+      seekTime = Math.max(0, target - 1);
+      if (player.readyState) player.currentTime = seekTime;
+    });
+    player.addEventListener("seeking", draw);
+    player.addEventListener("pause", draw);
+    player.addEventListener("ended", draw);
+    player.addEventListener("play", () => {
+      cancelAnimationFrame(frame);
+      animate();
+    });
+    new ResizeObserver(draw).observe(chart);
+    window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", draw);
+    updateSource();
+  </script>
+</body>
+</html>
